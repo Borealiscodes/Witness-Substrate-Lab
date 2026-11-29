@@ -27,7 +27,8 @@ jobs:
       - name: Install CAUSA dependency (CAUSA Non-Commercial License 1.1)
         run: |
           python -m pip install --upgrade pip
-          pip install "git+https://github.com"
+          git clone --depth 1 https://github.com /tmp/causa_repo
+          pip install /tmp/causa_repo
 
       - name: Create receipt output directory
         run: mkdir -p /tmp/ci_receipts
@@ -93,10 +94,13 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install --index-url https://pytorch.org torch
-          pip install transformers "git+https://github.com"
+          pip install transformers
+          git clone --depth 1 https://github.com /tmp/causa_repo
+          pip install /tmp/causa_repo
 
       - name: Run 12-Episode Treatment vs. Null Control Audit on EleutherAI/pythia-1.4b
         run: |
+          mkdir -p /tmp/ci_receipts
           python3 experiments/exp04_edge_causa_and_clr/run_pythia_causa_audit.py \
             --model-id "EleutherAI/pythia-1.4b" \
             --permutations 1000 \
