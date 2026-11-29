@@ -1,3 +1,12 @@
+## ⚠️ Experimental Fixture & Citation Disclaimer
+
+**Synthetic Test Fixtures vs. Primary Records:**  
+To keep `tools/` domain-agnostic and enable reproducible, offline continuous integration (CI) testing, the test prompts and reference fixtures in `experiments/` (`fixture_source.txt`, `PROMPT_PAIRS`, and `WITNESS_PROMPTS`) **intentionally blend real legal concepts and authentic citations with synthetic/altered dates, placeholder docket numbers, and composite test strings**.
+
+* **Do Not Cite Fixtures as Legal Authority:** Prompts and `.txt`/`.md` fixtures inside `experiments/` are **synthetic stress-test inputs** designed solely to evaluate parser boundary behavior, Jensen–Shannon divergence, and permutation baselines—not verified historical or judicial chronologies.
+* **Primary Ground Truth:** Verified judicial filings and primary witness manuscripts remain governed by their original, unedited source documents (see `corpus/README.md`).
+
+
 # Experiment 05: Base vs. RLHF-Instruct Alignment Drift Audit (`exp05_base_vs_instruct_rlhf`)
 
 ## Hypothesis
