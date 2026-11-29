@@ -24,12 +24,6 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install CAUSA dependency (CAUSA Non-Commercial License 1.1)
-        run: |
-          python -m pip install --upgrade pip
-          git clone --depth 1 https://github.com /tmp/causa_repo
-          pip install /tmp/causa_repo
-
       - name: Create receipt output directory
         run: mkdir -p /tmp/ci_receipts
 
@@ -61,7 +55,7 @@ jobs:
             > /tmp/ci_receipts/exp03_fidelity_receipt.json
           cat /tmp/ci_receipts/exp03_fidelity_receipt.json
 
-      - name: Phase 2B — CAUSA + Aitchison CLR Bridge Self-Test
+      - name: Phase 2B — Self-Contained Aitchison CLR + Causal Agency Self-Test
         run: |
           python3 tools/causa_clr_bridge.py \
             --self-test \
@@ -77,7 +71,7 @@ jobs:
           path: /tmp/ci_receipts/*.json
 
   phase2b-open-weight-falsification:
-    name: Phase 2B Live Ungated Pythia-1.4B CLR + CAUSA Falsification (exp04)
+    name: Phase 2B Live Ungated Pythia-1.4B CLR + Causal Agency Falsification (exp04)
     runs-on: ubuntu-latest
     needs: phase1-and-phase2a-deterministic-gates
 
@@ -90,13 +84,11 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install CPU PyTorch, Transformers, and CAUSA
+      - name: Install CPU PyTorch and Transformers
         run: |
           python -m pip install --upgrade pip
-          pip install --index-url https://pytorch.org torch
+          pip install --index-url https://download.pytorch.org/whl/cpu torch
           pip install transformers
-          git clone --depth 1 https://github.com /tmp/causa_repo
-          pip install /tmp/causa_repo
 
       - name: Run 12-Episode Treatment vs. Null Control Audit on EleutherAI/pythia-1.4b
         run: |
