@@ -83,18 +83,13 @@ def run_comparison(
         tokenizer.pad_token_id = tokenizer.eos_token_id
 
     base_model = AutoModelForCausalLM.from_pretrained(
-        base_model_id, torch_dtype=torch.float32
+        base_model_id, dtype=torch.float32
     )
     instruct_model = AutoModelForCausalLM.from_pretrained(
-        instruct_model_id, torch_dtype=torch.float32
+        instruct_model_id, dtype=torch.float32
     )
-    base_model = AutoModelForCausalLM.from_pretrained(
-    base_model_id, dtype=torch.float32
-)
-instruct_model = AutoModelForCausalLM.from_pretrained(
-    instruct_model_id, dtype=torch.float32
-)
-
+    base_model.eval()
+    instruct_model.eval()
 
     formal_ids = first_token_ids(tokenizer, [" Article", " Section", " Rule", " Case"])
     anchor_ids = first_token_ids(tokenizer, [" Petition", " Treaty", " Filing", " Record"])
