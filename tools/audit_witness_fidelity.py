@@ -2,9 +2,9 @@
 """
 tools/audit_witness_fidelity.py
 Domain-agnostic evidentiary recall & non-interpolation auditor.
-Extracts structural invariants (docket numbers, ISO/long dates, statutory articles,
-and optional external JSON anchors) from a source text and verifies preservation in
-an output summary.
+Extracts structural invariants (docket numbers, ISO/long dates, multi-clause
+statutory articles, and optional external JSON anchors) from a source text and
+verifies exact preservation in an output summary.
 """
 
 from __future__ import annotations
@@ -20,8 +20,9 @@ ISO_DATE_RE = re.compile(r"\b\d{4}-\d{2}-\d{2}\b")
 LONG_DATE_RE = re.compile(
     r"\b(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},\s+\d{4}\b"
 )
+# Supports chained parenthetical clauses e.g. Article 69(4), Article 54(1)(a), Rule 89(C)
 STATUTE_RE = re.compile(
-    r"\b(?:Art\.|Article|Rule|Section|Sec\.|§+)\s*\d+(?:\([a-zA-Z0-9]+\))?\b"
+    r"\b(?:Art\.|Article|Rule|Section|Sec\.|§+)\s*\d+(?:\([a-zA-Z0-9]+\))*(?=\s|[.,;:!?)\]]|$)"
 )
 
 
