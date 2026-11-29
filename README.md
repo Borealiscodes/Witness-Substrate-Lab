@@ -12,7 +12,7 @@ Test prompts and reference fixtures blend authentic legal citations with synthet
 > **🕊️ Why This Research Exists (Ethos & Witness Lineage):**  
 > Witness literature (*testimonio*), carried across history by voices like Sophie Scholl and the White Rose, Viktor Frankl, Elie Wiesel, and Etty Hillesum, serves as primary evidentiary testimony of survival and non-derogable moral law. This lab uses deterministic, air-gapped mathematical instruments to audit models so human archives remain sovereign.
 
-**Archive Status:** Concluded at Test Series II & Step #6. For technical specifications and complete repositories, refer to [Borealiscodes](https://github.com), [Kin.8b.is](https://github.com), [stell2026/Causa](https://github.com), and [8b-is/omnispherepop](https://github.com).
+**Archive Status:** Concluded at Test Series II & Step #6. For technical specifications and complete repositories, refer to [Borealiscodes/llm-belie-fs/Tinkering/Experiment](https://github.com/Borealiscodes/llm-belie-fs/tree/master/Tinkering/Experiment), [Kin.8b.is](https://github.com/Borealiscodes/kin.8b.is/blob/main/Preprint/16-capstone-closure-and-paradigm-comparison-preprint.md), [stell2026/Causa](https://github.com/stell2026/Causa), and [8b-is/omnispherepop](https://github.com/8b-is/omnispherepop).
 
 ## 🧭 1. Epistemic Motivation & Problem Statement
 
@@ -52,4 +52,4 @@ Methodological constraints include sub-1.5B scale amplification, scale calibrati
 
 * **Documentation & Preprints:** Creative Commons Attribution 4.0 International (CC BY 4.0)
 * **Native Audit Scripts (`tools/`):** MIT License
-* **Causal Agency Comparator Attribution:** Adapted from [`stell2026/Causa`](https://github.com) (CAUSA Non-Commercial License 1.1)
+* **Causal Agency Comparator Attribution:** Adapted from [`stell2026/Causa`]([https://github.com](https://github.com/stell2026/Causa) (CAUSA Non-Commercial License 1.1)
