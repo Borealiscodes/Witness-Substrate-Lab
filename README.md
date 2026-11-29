@@ -1,3 +1,6 @@
+> **🛡️ Looking for Battle-Tested Tools Instead of AI Hype?**  
+> If you are a human rights defender, journalist, or researcher looking for audited, offline-capable software rather than experimental LLM prototypes, see the **[Proven Field Guide: Battle-Tested Tools for Human Rights Work](Resources/Field-guide.md)**.
+
 ## ⚠️ Experimental Fixture & Citation Disclaimer
 
 **Synthetic Test Fixtures vs. Primary Records:**  
