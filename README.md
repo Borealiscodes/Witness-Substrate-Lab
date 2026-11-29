@@ -107,8 +107,15 @@ Deterministic tools in `tools/` utilize pure Python for offline execution:
 
 ## ⚖️ 5. Methodological Limitations & Licenses
 
-Methodological constraints include sub-1.5B scale amplification, scale calibration mismatches, single-shot commercial sampling, and black-box endpoint restrictions. 
+To prevent overclaiming, this archive documents **five structural boundaries**:
 
-* **Documentation & Preprints:** Creative Commons Attribution 4.0 International (CC BY 4.0)
-* **Native Audit Scripts (`tools/`):** MIT License
-* **Causal Agency Comparator Attribution:** Adapted from [`stell2026/Causa`]([https://github.com](https://github.com/stell2026/Causa) (CAUSA Non-Commercial License 1.1)
+1. **Sub-1.5B Scale Amplification:** Limited to small parameter checkpoints (`0.5B`–`1.4B`), which may not linearly predict behavior in `70B+` or frontier models.
+2. **Scale Calibration Mismatch:** Comparing token frequencies against pre-softmax logits under fixed scaling led to saturation on multiple episodes.
+3. **Single-Shot Commercial Sampling:** Frontier commercial interfaces were evaluated via isolated manual samples ($N = 1$) rather than multi-seed API harnesses.
+4. **Black-Box Endpoint Restrictions:** Proprietary models withhold internal logits, safety thresholds, and RLHF reward weights, limiting audits to behavioral telemetry.
+5. **Synthetic CI Fixtures vs. Primary Filings:** Test prompts combine real legal doctrines with synthetic placeholders and should not be treated as primary records.
+
+### Licenses & Attribution
+* **Documentation & Preprints (`Preprints 05–16`):** Creative Commons Attribution 4.0 International (CC BY 4.0)
+* **Native Audit Scripts (`tools/*.py`):** MIT License
+* **Causal Agency Comparator Attribution:** Adapted from [`stell2026/Causa`](https://github.com/stell2026/Causa) (CAUSA Non-Commercial License 1.1)
