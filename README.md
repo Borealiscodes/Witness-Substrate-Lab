@@ -133,3 +133,18 @@ Stripping away the mathematical fireworks, this sprint produced **three genuinel
 > **Footnote — On Bringing a Particle Accelerator to a Toaster:**  
 > *In hindsight, firing pre-softmax Aitchison $\text{clr}$ simplex geometry and 2,000-shuffle permutation tests at sub-1.5B base models was like bringing a nuclear reactor to boil a kettle—especially when a 500M-parameter instruct model immediately responded by hallucinating a fictional woman named "Maria from Kibarani." The differential geometry wasn't needed to prove the model was confabulating; simple token recall and human reading did that in five seconds. Lesson learned: keep the math proportional to the model, never mistake fluency for witness, and always keep primary human records in human hands.*
 
+## 📚 7. Origin Case Study & Related Scholarship (Zenodo Archive)
+
+Before building the automated Python auditors in this repository, the core failure modes were documented in a manual, line-by-line forensic self-audit archived on Zenodo:
+
+* **Self-Audit & Diff Archive:** [*Parametric Interpolation, Epistemic Misrecognition, and the Necessity of Human-in-the-Loop Sovereignty*](https://doi.org/10.5281/zenodo.24564314) (`doi:10.5281/zenodo.24564314`)
+* **Primary Reference Analysis (Specimen A):** [*Math, Meaning, and Misrecognition: A Human Rights–Oriented Analysis of Harry Chapin's "Mr. Tanner"*](https://doi.org) (`doi:10.5281/zenodo.23170980`)
+
+### Why This Case Study Matters
+
+While the scripts in `tools/` measure citation drops statistically, the Zenodo archive (`SpecimenBoriginal.md` vs. `SpecimenBrevised.md`) captures how **parametric narrative smoothing** works in plain English during a live drafting session:
+
+* **Forced Positivity Overwriting Tragedy:** While analyzing Harry Chapin's 1973 ballad *"Mr. Tanner"*—a song specifically about how public humiliation permanently silences an artist so that he never sings in public again—the model fabricated a generic, uplifting resolution claiming he *"found healing back in his own community."*
+* **Enacting the Harm Under Analysis:** In a paper examining institutional silencing and misrecognition, the model's statistical priors literally erased the protagonist's silencing to produce a neat, therapeutic cliché.
+* **Why This Motivates Offline Audits:** If an alignment-tuned model will sanitize the canonical ending of a well-known folk song to sound comforting, it cannot be trusted to preserve unvarnished survivor testimony or harsh legal records without deterministic, human-in-the-loop verification.
+
