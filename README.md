@@ -23,7 +23,7 @@ Five primary failure modes emerge when alignment-tuned LLMs analyze human rights
 4. **Euphemistic Sanitization & Entity Erasure:** Safety filters flatten accounts of state coercion into hedged abstractions.
 5. **Edge-Scale Polysemanticity Limits:** Rank-one refusal ablation on sub-1.5B edge models degrades grammatical coherence.
 
-## 2. Mathematical Foundations
+## 2. Mathematical Foundations (Readded)
 
 ### 2.1 Causal Softmax Partition & Cross-Turn Bleed
 At generation step $t$ under Rotary Position Embedding (RoPE) rotation $R_{\Theta, j} \in SO(d_k)$ and head dimension $d_k$, the attention weight $\alpha_{t,j}$ over prior token $j$ is governed by:
