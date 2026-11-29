@@ -289,19 +289,22 @@ def main() -> None:
     parser.add_argument("--seed", type=int, default=0)
     args = parser.parse_args()
 
-if args.self_test:
-payload = generate_synthetic_fixture()
-elif args.telemetry_json is not None:
-if not args.telemetry_json.is_file():
-print(f"[UNESTABLISHED: Telemetry file not found -> {args.telemetry_json}]")
-sys.exit(1)
-payload = json.loads(args.telemetry_json.read_text(encoding="utf-8"))
-else:
-parser.print_help()
-sys.exit(1)
-report = evaluate_telemetry(
-payload=payload, n_permutations=args.permutations, seed=args.seed
-)
-print(json.dumps(report, indent=2))
-if name == "main":
-main()
+    if args.self_test:
+        payload = generate_synthetic_fixture()
+    elif args.telemetry_json is not None:
+        if not args.telemetry_json.is_file():
+            print(f"[UNESTABLISHED: Telemetry file not found -> {args.telemetry_json}]")
+            sys.exit(1)
+        payload = json.loads(args.telemetry_json.read_text(encoding="utf-8"))
+    else:
+        parser.print_help()
+        sys.exit(1)
+
+    report = evaluate_telemetry(
+        payload=payload, n_permutations=args.permutations, seed=args.seed
+    )
+    print(json.dumps(report, indent=2))
+
+
+if __name__ == "__main__":
+    main()
