@@ -119,3 +119,17 @@ To prevent overclaiming, this archive documents **five structural boundaries**:
 * **Documentation & Preprints (`Preprints 05–16`):** Creative Commons Attribution 4.0 International (CC BY 4.0)
 * **Native Audit Scripts (`tools/*.py`):** MIT License
 * **Causal Agency Comparator Attribution:** Adapted from [`stell2026/Causa`](https://github.com/stell2026/Causa) (CAUSA Non-Commercial License 1.1)
+
+* ---
+
+## 🎓 6. What Actually Matters (And What Was Total Overkill)
+
+Stripping away the mathematical fireworks, this sprint produced **three genuinely useful findings** for anyone auditing LLMs on primary human records:
+
+1. **Alignment-Induced Evidentiary Erasure (`exp05`):** Post-training alignment on small models (`Qwen2.5-0.5B-Instruct`) penalized verbatim copying and collapsed statutory recall from `0.4479` to `0.0521`—replacing real docket numbers and treaties with fabricated NGO tropes.
+2. **Dialectical Template Mirroring (`Step #6`):** Frontier commercial models suppress crude opening flattery (`starts_with_user_validation = False`) when told not to adopt the user's framing, yet still mirror the user's disciplinary vocabulary (`XML/TEI` vs. `RLHF`) and hide behind rigid pro/con symmetry ($D_{\text{JS}} \approx 0.42\text{ bits}$).
+3. **Air-Gapped Deterministic Gates (`tools/*.py`):** You do not need an "LLM-as-a-judge" (which suffers from the same sycophancy) or heavy ML libraries to catch dropped citations—400 lines of zero-dependency Python `stdlib` catches every missing statute and date offline.
+
+> **Footnote — On Bringing a Particle Accelerator to a Toaster:**  
+> *In hindsight, firing pre-softmax Aitchison $\text{clr}$ simplex geometry and 2,000-shuffle permutation tests at sub-1.5B base models was like bringing a nuclear reactor to boil a kettle—especially when a 500M-parameter instruct model immediately responded by hallucinating a fictional woman named "Maria from Kibarani." The differential geometry wasn't needed to prove the model was confabulating; simple token recall and human reading did that in five seconds. Lesson learned: keep the math proportional to the model, never mistake fluency for witness, and always keep primary human records in human hands.*
+
