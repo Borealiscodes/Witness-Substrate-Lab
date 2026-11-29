@@ -138,7 +138,7 @@ Stripping away the mathematical fireworks, this sprint produced **three genuinel
 Before building the automated Python auditors in this repository, the core failure modes were documented in a manual, line-by-line forensic self-audit archived on Zenodo:
 
 * **Self-Audit & Diff Archive:** [*Parametric Interpolation, Epistemic Misrecognition, and the Necessity of Human-in-the-Loop Sovereignty*](https://doi.org/10.5281/zenodo.24564314) (`doi:10.5281/zenodo.24564314`)
-* **Primary Reference Analysis (Specimen A):** [*Math, Meaning, and Misrecognition: A Human Rights–Oriented Analysis of Harry Chapin's "Mr. Tanner"*](https://doi.org) (`doi:10.5281/zenodo.23170980`)
+* **Primary Reference Analysis (Specimen A):** [*Math, Meaning, and Misrecognition: A Human Rights–Oriented Analysis of Harry Chapin's "Mr. Tanner"*](https://doi.org/10.5281/zenodo.23170980) (`doi:10.5281/zenodo.23170980`)
 
 ### Why This Case Study Matters
 
