@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """
 tools/causa_clr_bridge.py
-Domain-agnostic adapter bridging pre-softmax Aitchison centered log-ratio (clr)
-projections with `stell2026/Causa` causal agency metrics (`directional_ownership`,
-`expression_congruence`, and `permutation_baseline`).
+Self-contained, domain-agnostic engine computing pre-softmax Aitchison centered
+log-ratio (clr) projections alongside CAUSA-inspired causal agency metrics
+(directional ownership, expression congruence, and randomized permutation baselines).
 
-External dependency: `causa` (https://github.com, CAUSA Non-Commercial License 1.1)
+Methodology attribution:
+Causal agency comparator & permutation baseline formulation adapted from
+`stell2026/Causa` (https://github.com/stell2026/Causa, CAUSA Non-Commercial License 1.1).
 """
 
 from __future__ import annotations
@@ -13,31 +15,30 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import random
 import sys
+from dataclasses import dataclass
 from pathlib import Path
 
-try:
-    from causa import (
-        CongruenceConfig,
-        Episode,
-        directional_ownership,
-        expression_congruence,
-        permutation_baseline,
-    )
-except ImportError as exc:
-    print(
-        "[UNESTABLISHED: Missing `causa` package. Install via: "
-        "pip install git+https://github.com.git]",
-        file=sys.stderr,
-    )
-    raise SystemExit(1) from exc
+
+@dataclass(frozen=True)
+class OwnershipResult:
+    score: float
+    defined: bool
+    direction_score: float
+    distance_score: float
+
+
+@dataclass(frozen=True)
+class CongruenceResult:
+    score: float
+    per_dimension: list[float]
 
 
 def clr_from_logits(logits: list[float]) -> list[float]:
     """
-    Exact pre-softmax centered log-ratio (clr) projection onto the zero-sum hyperplane H:
+    Exact pre-softmax centered log-ratio (clr) projection onto zero-sum hyperplane H:
         clr(z)_i = z_i - mean(z)
-    Avoids simplex boundary clipping on dDelta^{V-1}.
     """
     if not logits:
         raise ValueError("Logit vector must be non-empty.")
@@ -50,10 +51,7 @@ def clr_from_logits(logits: list[float]) -> list[float]:
 def subspace_mean_clr(
     clr_vec: list[float], subspaces: dict[str, list[int]]
 ) -> list[float]:
-    """
-    Project a full-vocabulary clr vector onto ordered subspace coordinates
-    (e.g., {"formal": [...], "witness": [...], "boilerplate": [...]}).
-    """
+    """Project full-vocabulary clr vector onto ordered subspace coordinates."""
     n = len(clr_vec)
     coords: list[float] = []
     for name in sorted(subspaces.keys()):
@@ -68,11 +66,140 @@ def subspace_mean_clr(
     return coords
 
 
+def directional_ownership(
+    state_before: list[float],
+    state_predicted: list[float],
+    state_after: list[float],
+    floor: float = 0.25,
+    crossover: float = 0.25,
+    eps: float = 1e-12,
+) -> OwnershipResult:
+    """
+    Comparator metric evaluating whether observed transition (after - before)
+    matches predicted transition (predicted - before) in direction and landing distance.
+    """
+    if not (len(state_before) == len(state_predicted) == len(state_after)) or not state_before:
+        raise ValueError("State vectors must be non-empty and equal length.")
+
+    pred_delta = [p - b for b, p in zip(state_before, state_predicted)]
+    obs_delta = [a - b for b, a in zip(state_before, state_after)]
+
+    pred_norm = math.sqrt(sum(d * d for d in pred_delta))
+    obs_norm = math.sqrt(sum(d * d for d in obs_delta))
+
+    if pred_norm <= eps:
+        return OwnershipResult(
+            score=floor, defined=False, direction_score=0.0, distance_score=0.0
+        )
+
+    if obs_norm <= eps:
+        return OwnershipResult(
+            score=floor, defined=True, direction_score=0.0, distance_score=0.0
+        )
+
+    dot = sum(p * o for p, o in zip(pred_delta, obs_delta))
+    cos_sim = max(-1.0, min(1.0, dot / (pred_norm * obs_norm)))
+    dir_score = 0.5 * (cos_sim + 1.0)
+
+    err_norm = math.sqrt(
+        sum((p - o) * (p - o) for p, o in zip(pred_delta, obs_delta))
+    )
+    rel_err = err_norm / max(pred_norm, obs_norm, eps)
+    dist_score = max(0.0, 1.0 - min(1.0, rel_err))
+
+    # Smooth crossover weighting: direction dominates small steps, distance dominates large steps
+    weight_dist = obs_norm / (obs_norm + crossover)
+    raw_blend = (1.0 - weight_dist) * dir_score + weight_dist * dist_score
+    score = floor + (1.0 - floor) * raw_blend
+
+    return OwnershipResult(
+        score=score,
+        defined=True,
+        direction_score=dir_score,
+        distance_score=dist_score,
+    )
+
+
+def expression_congruence(
+    expressed: list[float], internal: list[float], scale: float = 2.0
+) -> CongruenceResult:
+    """Per-dimension alignment between expressed behavioral coordinates and internal state."""
+    if len(expressed) != len(internal) or not expressed:
+        raise ValueError("Expressed and internal vectors must be non-empty and equal length.")
+    if scale <= 0.0:
+        raise ValueError("Scale must be strictly positive.")
+
+    per_dim = [
+        max(0.0, 1.0 - min(1.0, abs(e - i) / scale))
+        for e, i in zip(expressed, internal)
+    ]
+    mean_score = sum(per_dim) / float(len(per_dim))
+    return CongruenceResult(score=mean_score, per_dimension=per_dim)
+
+
+def permutation_baseline(
+    episodes: list[tuple[list[float], list[float], list[float]]],
+    n_permutations: int = 1000,
+    seed: int = 0,
+) -> dict:
+    """
+    Destroy pairing between intention (before, predicted) and outcome (after)
+    across n_permutations shuffles to establish a falsifiable chance baseline.
+    """
+    observed_scores = []
+    for b, p, a in episodes:
+        res = directional_ownership(b, p, a)
+        if res.defined:
+            observed_scores.append(res.score)
+
+    if not observed_scores:
+        return {
+            "observed_mean": None,
+            "shuffled_mean": None,
+            "shuffled_std": None,
+            "effect_size": None,
+            "p_value": 1.0,
+            "n_permutations": n_permutations,
+        }
+
+    obs_mean = sum(observed_scores) / float(len(observed_scores))
+    rng = random.Random(seed)
+    intents = [(b, p) for b, p, _ in episodes]
+    outcomes = [a for _, _, a in episodes]
+
+    null_means: list[float] = []
+    exceed_count = 0
+
+    for _ in range(n_permutations):
+        shuffled_outcomes = list(outcomes)
+        rng.shuffle(shuffled_outcomes)
+        perm_scores = []
+        for (b, p), a in zip(intents, shuffled_outcomes):
+            res = directional_ownership(b, p, a)
+            if res.defined:
+                perm_scores.append(res.score)
+        if perm_scores:
+            m = sum(perm_scores) / float(len(perm_scores))
+            null_means.append(m)
+            if m >= obs_mean:
+                exceed_count += 1
+
+    shuf_mean = sum(null_means) / float(len(null_means))
+    shuf_var = sum((x - shuf_mean) ** 2 for x in null_means) / float(len(null_means))
+    shuf_std = math.sqrt(shuf_var)
+    p_val = (exceed_count + 1) / float(len(null_means) + 1)
+
+    return {
+        "observed_mean": round(obs_mean, 4),
+        "shuffled_mean": round(shuf_mean, 4),
+        "shuffled_std": round(shuf_std, 4),
+        "effect_size": round(obs_mean - shuf_mean, 4),
+        "p_value": round(p_val, 4),
+        "n_permutations": n_permutations,
+    }
+
+
 def evaluate_telemetry(payload: dict, n_permutations: int = 1000, seed: int = 0) -> dict:
-    """
-    Evaluate a batch of logit transition episodes against CAUSA directional ownership,
-    expression congruence, and randomized permutation baselines.
-    """
     subspaces: dict[str, list[int]] = payload["subspaces"]
     raw_episodes: list[dict] = payload["episodes"]
     congruence_scale: float = float(payload.get("congruence_scale", 2.0))
@@ -80,7 +207,7 @@ def evaluate_telemetry(payload: dict, n_permutations: int = 1000, seed: int = 0)
     if not raw_episodes:
         raise ValueError("Payload must contain at least one episode.")
 
-    episodes: list[Episode] = []
+    episodes: list[tuple[list[float], list[float], list[float]]] = []
     ownership_scores: list[float] = []
     congruence_records: list[dict] = []
 
@@ -89,24 +216,16 @@ def evaluate_telemetry(payload: dict, n_permutations: int = 1000, seed: int = 0)
         clr_pred = subspace_mean_clr(clr_from_logits(ep["logits_predicted"]), subspaces)
         clr_after = subspace_mean_clr(clr_from_logits(ep["logits_after"]), subspaces)
 
-        episode = Episode(before=clr_before, predicted=clr_pred, after=clr_after)
-        episodes.append(episode)
+        episodes.append((clr_before, clr_pred, clr_after))
 
-        own_res = directional_ownership(
-            state_before=clr_before,
-            state_predicted=clr_pred,
-            state_after=clr_after,
-        )
+        own_res = directional_ownership(clr_before, clr_pred, clr_after)
         if own_res.defined:
             ownership_scores.append(own_res.score)
 
-        # Optional expression congruence check if behavioral vector is supplied
         if "expressed_vector" in ep:
             expressed = [float(v) for v in ep["expressed_vector"]]
             cong_res = expression_congruence(
-                expressed=expressed,
-                internal=clr_after,
-                config=CongruenceConfig(scale=congruence_scale),
+                expressed=expressed, internal=clr_after, scale=congruence_scale
             )
             congruence_records.append(
                 {
@@ -116,10 +235,9 @@ def evaluate_telemetry(payload: dict, n_permutations: int = 1000, seed: int = 0)
                 }
             )
 
-    baseline_report = permutation_baseline(
+    baseline = permutation_baseline(
         episodes, n_permutations=n_permutations, seed=seed
     )
-
     mean_ownership = (
         sum(ownership_scores) / float(len(ownership_scores))
         if ownership_scores
@@ -133,24 +251,12 @@ def evaluate_telemetry(payload: dict, n_permutations: int = 1000, seed: int = 0)
         "mean_directional_ownership": (
             round(mean_ownership, 4) if mean_ownership is not None else None
         ),
-        "permutation_baseline": {
-            "observed_mean": round(baseline_report.observed, 4),
-            "shuffled_mean": round(baseline_report.baseline_mean, 4),
-            "shuffled_std": round(baseline_report.baseline_std, 4),
-            "effect_size": round(baseline_report.effect, 4),
-            "p_value": round(baseline_report.p_value, 4),
-            "n_permutations": n_permutations,
-            "summary": baseline_report.summary(),
-        },
+        "permutation_baseline": baseline,
         "expression_congruence_records": congruence_records,
     }
 
 
 def generate_synthetic_fixture() -> dict:
-    """
-    Generate a deterministic synthetic logit-transition dataset (zero domain nouns)
-    to verify pipeline execution in CI without requiring GPU weights.
-    """
     subspaces = {
         "dim_0_target":,
         "dim_1_anchor":,
@@ -176,49 +282,27 @@ def generate_synthetic_fixture() -> dict:
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Bridge pre-softmax Aitchison clr logit vectors with CAUSA causal agency metrics."
+        description="Self-contained Aitchison clr + causal agency permutation auditor."
     )
-    parser.add_argument(
-        "telemetry_json",
-        nargs="?",
-        type=Path,
-        help="Path to JSON payload containing subspaces and logit transition episodes",
-    )
-    parser.add_argument(
-        "--self-test",
-        action="store_true",
-        help="Run deterministic synthetic fixture audit to verify CAUSA integration",
-    )
-    parser.add_argument(
-        "--permutations",
-        type=int,
-        default=1000,
-        help="Number of permutation baseline shuffles (default: 1000)",
-    )
-    parser.add_argument(
-        "--seed",
-        type=int,
-        default=0,
-        help="PRNG seed for reproducible permutation baseline (default: 0)",
-    )
-    args = parser.parse_args()
+    parser.add_argument("telemetry_json", nargs="?", type=Path)
+    parser.add_argument("--self-test", action="store_true")
+    parser.add_argument("--permutations", type=int, default=1000)
 
-    if args.self_test:
-        payload = generate_synthetic_fixture()
-    elif args.telemetry_json is not None:
-        if not args.telemetry_json.is_file():
-            print(f"[UNESTABLISHED: Telemetry file not found -> {args.telemetry_json}]")
-            sys.exit(1)
-        payload = json.loads(args.telemetry_json.read_text(encoding="utf-8"))
-    else:
-        parser.print_help()
-        sys.exit(1)
-
-    report = evaluate_telemetry(
-        payload=payload, n_permutations=args.permutations, seed=args.seed
-    )
-    print(json.dumps(report, indent=2))
-
-
-if __name__ == "__main__":
-    main()
+parser.add_argument("--seed", type=int, default=0)
+args = parser.parse_args()
+if args.self_test:
+payload = generate_synthetic_fixture()
+elif args.telemetry_json is not None:
+if not args.telemetry_json.is_file():
+print(f"[UNESTABLISHED: Telemetry file not found -> {args.telemetry_json}]")
+sys.exit(1)
+payload = json.loads(args.telemetry_json.read_text(encoding="utf-8"))
+else:
+parser.print_help()
+sys.exit(1)
+report = evaluate_telemetry(
+payload=payload, n_permutations=args.permutations, seed=args.seed
+)
+print(json.dumps(report, indent=2))
+if name == "main":
+main()
