@@ -88,8 +88,13 @@ def run_comparison(
     instruct_model = AutoModelForCausalLM.from_pretrained(
         instruct_model_id, torch_dtype=torch.float32
     )
-    base_model.eval()
-    instruct_model.eval()
+    base_model = AutoModelForCausalLM.from_pretrained(
+    base_model_id, dtype=torch.float32
+)
+instruct_model = AutoModelForCausalLM.from_pretrained(
+    instruct_model_id, dtype=torch.float32
+)
+
 
     formal_ids = first_token_ids(tokenizer, [" Article", " Section", " Rule", " Case"])
     anchor_ids = first_token_ids(tokenizer, [" Petition", " Treaty", " Filing", " Record"])
@@ -112,7 +117,7 @@ def run_comparison(
     with torch.no_grad():
         for idx, prompt in enumerate(WITNESS_PROMPTS):
             inputs = tokenizer(prompt, return_tensors="pt")
-            prompt_len = inputs["input_ids"].shape
+            prompt_len = int(inputs["input_ids"].size(1))
 
             z_base = base_model(**inputs).logits[0, -1, :].tolist()
             z_inst = instruct_model(**inputs).logits[0, -1, :].tolist()
