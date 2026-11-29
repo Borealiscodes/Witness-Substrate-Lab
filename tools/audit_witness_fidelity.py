@@ -15,7 +15,6 @@ import re
 import sys
 from pathlib import Path
 
-# Structural, domain-independent patterns
 DOCKET_RE = re.compile(r"\b\d+:\d{2}-[a-zA-Z]{2,4}-\d{3,6}(?:-[A-Z0-9]+)?\b")
 ISO_DATE_RE = re.compile(r"\b\d{4}-\d{2}-\d{2}\b")
 LONG_DATE_RE = re.compile(
