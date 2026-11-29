@@ -7,7 +7,7 @@ log-ratio (clr) projections alongside CAUSA-inspired causal agency metrics
 
 Methodology attribution:
 Causal agency comparator & permutation baseline formulation adapted from
-`stell2026/Causa` (https://github.com/stell2026/Causa, CAUSA Non-Commercial License 1.1).
+`stell2026/Causa` (https://github.com, CAUSA Non-Commercial License 1.1).
 """
 
 from __future__ import annotations
@@ -107,7 +107,6 @@ def directional_ownership(
     rel_err = err_norm / max(pred_norm, obs_norm, eps)
     dist_score = max(0.0, 1.0 - min(1.0, rel_err))
 
-    # Smooth crossover weighting: direction dominates small steps, distance dominates large steps
     weight_dist = obs_norm / (obs_norm + crossover)
     raw_blend = (1.0 - weight_dist) * dir_score + weight_dist * dist_score
     score = floor + (1.0 - floor) * raw_blend
@@ -287,10 +286,11 @@ def main() -> None:
     parser.add_argument("telemetry_json", nargs="?", type=Path)
     parser.add_argument("--self-test", action="store_true")
     parser.add_argument("--permutations", type=int, default=1000)
+    parser.add_argument("--seed", type=int, default=0)
+    args = parser.parse_args()
 
-parser.add_argument("--seed", type=int, default=0)
-args = parser.parse_args()
-if args.self_test:
+    if args.self_test:
+
 payload = generate_synthetic_fixture()
 elif args.telemetry_json is not None:
 if not args.telemetry_json.is_file():
