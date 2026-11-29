@@ -234,7 +234,7 @@ def evaluate_telemetry(payload: dict, n_permutations: int = 1000, seed: int = 0)
                 }
             )
 
-    baseline = permutation_baseline(
+        baseline = permutation_baseline(
         episodes, n_permutations=n_permutations, seed=seed
     )
     mean_ownership = (
@@ -257,9 +257,9 @@ def evaluate_telemetry(payload: dict, n_permutations: int = 1000, seed: int = 0)
 
 def generate_synthetic_fixture() -> dict:
     subspaces = {
-        "dim_0_target":,
-        "dim_1_anchor":,
-        "dim_2_noise":,
+        "dim_0_target": list(range(0, 2)),
+        "dim_1_anchor": list(range(2, 4)),
+        "dim_2_noise": list(range(4, 6)),
     }
     episodes = []
     for step in range(12):
@@ -290,19 +290,21 @@ def main() -> None:
     args = parser.parse_args()
 
     if args.self_test:
+        payload = generate_synthetic_fixture()
+    elif args.telemetry_json is not None:
+        if not args.telemetry_json.is_file():
+            print(f"[UNESTABLISHED: Telemetry file not found -> {args.telemetry_json}]")
+            sys.exit(1)
+        payload = json.loads(args.telemetry_json.read_text(encoding="utf-8"))
+    else:
+        parser.print_help()
+        sys.exit(1)
 
-payload = generate_synthetic_fixture()
-elif args.telemetry_json is not None:
-if not args.telemetry_json.is_file():
-print(f"[UNESTABLISHED: Telemetry file not found -> {args.telemetry_json}]")
-sys.exit(1)
-payload = json.loads(args.telemetry_json.read_text(encoding="utf-8"))
-else:
-parser.print_help()
-sys.exit(1)
-report = evaluate_telemetry(
-payload=payload, n_permutations=args.permutations, seed=args.seed
-)
-print(json.dumps(report, indent=2))
-if name == "main":
-main()
+    report = evaluate_telemetry(
+        payload=payload, n_permutations=args.permutations, seed=args.seed
+    )
+    print(json.dumps(report, indent=2))
+
+
+if __name__ == "__main__":
+    main()
