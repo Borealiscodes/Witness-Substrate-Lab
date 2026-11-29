@@ -14,7 +14,8 @@ import random
 import sys
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parents
+# Bracket-safe repo root resolution (equivalent to parents[2])
+REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
@@ -79,9 +80,10 @@ def first_token_ids(tokenizer, words: list[str]) -> list[int]:
     ids: list[int] = []
     for w in words:
         encoded = tokenizer.encode(w, add_special_tokens=False)
-        if not encoded:
+        first_id = next(iter(encoded), None)
+        if first_id is None:
             raise ValueError(f"Token '{w}' encoded to empty sequence.")
-        ids.append(int(encoded))
+        ids.append(int(first_id))
     return ids
 
 
