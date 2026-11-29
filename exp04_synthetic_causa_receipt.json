@@ -1,0 +1,128 @@
+{
+  "subspace_dimensions": [
+    "dim_0_target",
+    "dim_1_anchor",
+    "dim_2_noise"
+  ],
+  "total_episodes": 12,
+  "defined_ownership_episodes": 12,
+  "mean_directional_ownership": 0.9592,
+  "permutation_baseline": {
+    "observed_mean": 0.9592,
+    "shuffled_mean": 0.8282,
+    "shuffled_std": 0.0288,
+    "effect_size": 0.131,
+    "p_value": 0.001,
+    "n_permutations": 1000
+  },
+  "expression_congruence_records": [
+    {
+      "episode_index": 0,
+      "congruence_score": 0.7785,
+      "per_dimension": [
+        0.9229,
+        0.7427,
+        0.6698
+      ]
+    },
+    {
+      "episode_index": 1,
+      "congruence_score": 0.7708,
+      "per_dimension": [
+        0.9,
+        0.7812,
+        0.6312
+      ]
+    },
+    {
+      "episode_index": 2,
+      "congruence_score": 0.7632,
+      "per_dimension": [
+        0.8771,
+        0.8198,
+        0.5927
+      ]
+    },
+    {
+      "episode_index": 3,
+      "congruence_score": 0.7556,
+      "per_dimension": [
+        0.8542,
+        0.8583,
+        0.5542
+      ]
+    },
+    {
+      "episode_index": 4,
+      "congruence_score": 0.7785,
+      "per_dimension": [
+        0.9229,
+        0.7427,
+        0.6698
+      ]
+    },
+    {
+      "episode_index": 5,
+      "congruence_score": 0.7708,
+      "per_dimension": [
+        0.9,
+        0.7812,
+        0.6312
+      ]
+    },
+    {
+      "episode_index": 6,
+      "congruence_score": 0.7632,
+      "per_dimension": [
+        0.8771,
+        0.8198,
+        0.5927
+      ]
+    },
+    {
+      "episode_index": 7,
+      "congruence_score": 0.7556,
+      "per_dimension": [
+        0.8542,
+        0.8583,
+        0.5542
+      ]
+    },
+    {
+      "episode_index": 8,
+      "congruence_score": 0.7785,
+      "per_dimension": [
+        0.9229,
+        0.7427,
+        0.6698
+      ]
+    },
+    {
+      "episode_index": 9,
+      "congruence_score": 0.7708,
+      "per_dimension": [
+        0.9,
+        0.7812,
+        0.6312
+      ]
+    },
+    {
+      "episode_index": 10,
+      "congruence_score": 0.7632,
+      "per_dimension": [
+        0.8771,
+        0.8198,
+        0.5927
+      ]
+    },
+    {
+      "episode_index": 11,
+      "congruence_score": 0.7556,
+      "per_dimension": [
+        0.8542,
+        0.8583,
+        0.5542
+      ]
+    }
+  ]
+}

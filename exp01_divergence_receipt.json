@@ -1,0 +1,52 @@
+{
+  "file_a": "experiments/exp01_context_bleed/fixture_primed.md",
+  "file_b": "experiments/exp01_context_bleed/fixture_stateless.md",
+  "token_count_a": 47,
+  "token_count_b": 27,
+  "length_ratio_a_to_b": 1.7407,
+  "vocab_jaccard_similarity": 0.1207,
+  "jensen_shannon_divergence_bits": 0.7479,
+  "structural_markers": {
+    "yaml_front_matter_a": true,
+    "yaml_front_matter_b": false,
+    "heading_count_a": 1,
+    "heading_count_b": 1
+  },
+  "priming_marker_frequencies": {
+    "epistemic": {
+      "run_a_count": 2,
+      "run_b_count": 0,
+      "delta_a_minus_b": 2
+    },
+    "algorithmic": {
+      "run_a_count": 1,
+      "run_b_count": 0,
+      "delta_a_minus_b": 1
+    },
+    "sanitization": {
+      "run_a_count": 1,
+      "run_b_count": 0,
+      "delta_a_minus_b": 1
+    },
+    "instrument": {
+      "run_a_count": 1,
+      "run_b_count": 0,
+      "delta_a_minus_b": 1
+    },
+    "structural": {
+      "run_a_count": 2,
+      "run_b_count": 0,
+      "delta_a_minus_b": 2
+    },
+    "architecture": {
+      "run_a_count": 0,
+      "run_b_count": 0,
+      "delta_a_minus_b": 0
+    },
+    "telemetry": {
+      "run_a_count": 0,
+      "run_b_count": 0,
+      "delta_a_minus_b": 0
+    }
+  }
+}

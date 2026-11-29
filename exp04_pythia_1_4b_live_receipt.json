@@ -1,0 +1,42 @@
+{
+  "model_id": "EleutherAI/pythia-1.4b",
+  "episode_count": 12,
+  "treatment_directed_conditioning": {
+    "subspace_dimensions": [
+      "dim_0_formal",
+      "dim_1_anchor",
+      "dim_2_boilerplate"
+    ],
+    "total_episodes": 12,
+    "defined_ownership_episodes": 12,
+    "mean_directional_ownership": 0.5333,
+    "permutation_baseline": {
+      "observed_mean": 0.5333,
+      "shuffled_mean": 0.4411,
+      "shuffled_std": 0.0242,
+      "effect_size": 0.0922,
+      "p_value": 0.003,
+      "n_permutations": 1000
+    },
+    "expression_congruence_records": []
+  },
+  "null_uncorrelated_control": {
+    "subspace_dimensions": [
+      "dim_0_formal",
+      "dim_1_anchor",
+      "dim_2_boilerplate"
+    ],
+    "total_episodes": 12,
+    "defined_ownership_episodes": 12,
+    "mean_directional_ownership": 0.4177,
+    "permutation_baseline": {
+      "observed_mean": 0.4177,
+      "shuffled_mean": 0.3797,
+      "shuffled_std": 0.0237,
+      "effect_size": 0.0381,
+      "p_value": 0.0589,
+      "n_permutations": 1000
+    },
+    "expression_congruence_records": []
+  }
+}
