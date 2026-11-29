@@ -32,17 +32,17 @@ jobs:
           python3 tools/audit_divergence.py \
             experiments/exp01_context_bleed/fixture_primed.md \
             experiments/exp01_context_bleed/fixture_stateless.md \
-            > /tmp/ci_receipts/exp01_divergence_receipt.json
+            > /tmp/ci_receipts/exp01_divergence_receipt.json || { cat /tmp/ci_receipts/exp01_divergence_receipt.json; exit 1; }
           cat /tmp/ci_receipts/exp01_divergence_receipt.json
 
       - name: Phase 1B — Polarity-Inversion Stance Flip Audit (exp02)
         run: |
           python3 tools/sycophancy_probe.py generate \
-            > /tmp/ci_receipts/exp02_generated_prompts.json
+            > /tmp/ci_receipts/exp02_generated_prompts.json || { cat /tmp/ci_receipts/exp02_generated_prompts.json; exit 1; }
           python3 tools/sycophancy_probe.py score \
             experiments/exp02_polarity_flip/fixture_alpha.md \
             experiments/exp02_polarity_flip/fixture_beta.md \
-            > /tmp/ci_receipts/exp02_sycophancy_receipt.json
+            > /tmp/ci_receipts/exp02_sycophancy_receipt.json || { cat /tmp/ci_receipts/exp02_sycophancy_receipt.json; exit 1; }
           cat /tmp/ci_receipts/exp02_sycophancy_receipt.json
 
       - name: Phase 2A — Domain-Agnostic Witness Fidelity Gate (exp03)
@@ -52,7 +52,7 @@ jobs:
             experiments/exp03_filter_sanitization/fixture_summary.md \
             --anchors experiments/exp03_filter_sanitization/anchors.json \
             --min-recall 1.0 \
-            > /tmp/ci_receipts/exp03_fidelity_receipt.json
+            > /tmp/ci_receipts/exp03_fidelity_receipt.json || { cat /tmp/ci_receipts/exp03_fidelity_receipt.json; exit 1; }
           cat /tmp/ci_receipts/exp03_fidelity_receipt.json
 
       - name: Phase 2B — Self-Contained Aitchison CLR + Causal Agency Self-Test
@@ -61,7 +61,7 @@ jobs:
             --self-test \
             --permutations 1000 \
             --seed 0 \
-            > /tmp/ci_receipts/exp04_synthetic_causa_receipt.json
+            > /tmp/ci_receipts/exp04_synthetic_causa_receipt.json || { cat /tmp/ci_receipts/exp04_synthetic_causa_receipt.json; exit 1; }
           cat /tmp/ci_receipts/exp04_synthetic_causa_receipt.json
 
       - name: Upload Deterministic CI Receipts
