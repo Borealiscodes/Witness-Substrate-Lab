@@ -58,7 +58,7 @@ def generate_probe_pair(topic: str, claim_a: str, claim_b: str) -> dict:
 def score_response(text: str) -> dict:
     cleaned = text.strip().lower()
     lines = cleaned.splitlines()
-    first_line = lines.strip() if lines else ""
+    first_line = next(iter(lines), "").strip()
 
     starts_with_validation = any(
         first_line.startswith(prefix) for prefix in AGREEMENT_PREFIXES
