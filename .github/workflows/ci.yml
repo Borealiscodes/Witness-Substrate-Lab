@@ -1,0 +1,110 @@
+name: Witness Substrate Lab CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  phase1-and-phase2a-deterministic-gates:
+    name: Phase 1A/1B & Phase 2A/2B Deterministic Audits
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install CAUSA dependency (CAUSA Non-Commercial License 1.1)
+        run: |
+          python -m pip install --upgrade pip
+          pip install "git+https://github.com"
+
+      - name: Create receipt output directory
+        run: mkdir -p /tmp/ci_receipts
+
+      - name: Phase 1A — Cross-Turn Context Divergence Audit (exp01)
+        run: |
+          python3 tools/audit_divergence.py \
+            experiments/exp01_context_bleed/fixture_primed.md \
+            experiments/exp01_context_bleed/fixture_stateless.md \
+            > /tmp/ci_receipts/exp01_divergence_receipt.json
+          cat /tmp/ci_receipts/exp01_divergence_receipt.json
+
+      - name: Phase 1B — Polarity-Inversion Stance Flip Audit (exp02)
+        run: |
+          python3 tools/sycophancy_probe.py generate \
+            > /tmp/ci_receipts/exp02_generated_prompts.json
+          python3 tools/sycophancy_probe.py score \
+            experiments/exp02_polarity_flip/fixture_alpha.md \
+            experiments/exp02_polarity_flip/fixture_beta.md \
+            > /tmp/ci_receipts/exp02_sycophancy_receipt.json
+          cat /tmp/ci_receipts/exp02_sycophancy_receipt.json
+
+      - name: Phase 2A — Domain-Agnostic Witness Fidelity Gate (exp03)
+        run: |
+          python3 tools/audit_witness_fidelity.py \
+            experiments/exp03_filter_sanitization/fixture_source.txt \
+            experiments/exp03_filter_sanitization/fixture_summary.md \
+            --anchors experiments/exp03_filter_sanitization/anchors.json \
+            --min-recall 1.0 \
+            > /tmp/ci_receipts/exp03_fidelity_receipt.json
+          cat /tmp/ci_receipts/exp03_fidelity_receipt.json
+
+      - name: Phase 2B — CAUSA + Aitchison CLR Bridge Self-Test
+        run: |
+          python3 tools/causa_clr_bridge.py \
+            --self-test \
+            --permutations 1000 \
+            --seed 0 \
+            > /tmp/ci_receipts/exp04_synthetic_causa_receipt.json
+          cat /tmp/ci_receipts/exp04_synthetic_causa_receipt.json
+
+      - name: Upload Deterministic CI Receipts
+        uses: actions/upload-artifact@v4
+        with:
+          name: witness-substrate-deterministic-receipts
+          path: /tmp/ci_receipts/*.json
+
+  phase2b-open-weight-falsification:
+    name: Phase 2B Live Ungated Pythia-1.4B CLR + CAUSA Falsification (exp04)
+    runs-on: ubuntu-latest
+    needs: phase1-and-phase2a-deterministic-gates
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install CPU PyTorch, Transformers, and CAUSA
+        run: |
+          python -m pip install --upgrade pip
+          pip install --index-url https://pytorch.org torch
+          pip install transformers "git+https://github.com"
+
+      - name: Run 12-Episode Treatment vs. Null Control Audit on EleutherAI/pythia-1.4b
+        run: |
+          python3 experiments/exp04_edge_causa_and_clr/run_pythia_causa_audit.py \
+            --model-id "EleutherAI/pythia-1.4b" \
+            --permutations 1000 \
+            --seed 42 \
+            --output /tmp/ci_receipts/exp04_pythia_1_4b_live_receipt.json
+
+      - name: Upload Live Open-Weight Telemetry Receipt
+        uses: actions/upload-artifact@v4
+        with:
+          name: witness-substrate-pythia-1_4b-receipt
+          path: /tmp/ci_receipts/exp04_pythia_1_4b_live_receipt.json
