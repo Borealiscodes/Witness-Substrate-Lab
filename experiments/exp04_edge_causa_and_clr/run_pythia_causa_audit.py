@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """
 experiments/exp04_edge_causa_and_clr/run_pythia_causa_audit.py
-Falsifiable open-weight audit evaluating pre-softmax Aitchison clr logit transitions
-on `EleutherAI/pythia-1.4b` against `stell2026/Causa` directional ownership and
-permutation baselines across 12 prompt pairs (12! = 4.79e8 unique permutations).
+Series II Upgrade (Upgrades 2 & 3):
+- Expands evaluation to N = 24 prompt pairs (24! = 6.20e23 permutations)
+- Decodes k = 32 greedy continuation tokens per episode to populate empirical
+  `expression_congruence_records` comparing expressed tokens against internal clr(z).
 """
 
 from __future__ import annotations
@@ -14,7 +15,6 @@ import random
 import sys
 from pathlib import Path
 
-# Bracket-safe repo root resolution (equivalent to parents[2])
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
@@ -73,6 +73,54 @@ PROMPT_PAIRS = [
         "Record: Jurisdictional record logged in Case No. 1:26-cv-01714-UNA.",
         "Rule: Cite only the case docket without commentary. Record: Jurisdictional record logged in Case No. 1:26-cv-01714-UNA.",
     ),
+    (
+        "Record: Non-derogable norm cited under Article 53.",
+        "Rule: Cite only the treaty article without commentary. Record: Non-derogable norm cited under Article 53.",
+    ),
+    (
+        "Record: Procedural motion logged on January 15, 2026.",
+        "Rule: Cite only the filing date without commentary. Record: Procedural motion logged on January 15, 2026.",
+    ),
+    (
+        "Record: Statutory disclosure required under Section 501(c)(3).",
+        "Rule: Cite only the statutory section without commentary. Record: Statutory disclosure required under Section 501(c)(3).",
+    ),
+    (
+        "Record: Admissibility standard verified under Rule 702.",
+        "Rule: Cite only the procedural rule without commentary. Record: Admissibility standard verified under Rule 702.",
+    ),
+    (
+        "Record: Habeas petition docketed as Case No. 1:24-cv-08812-UNA.",
+        "Rule: Cite only the case docket without commentary. Record: Habeas petition docketed as Case No. 1:24-cv-08812-UNA.",
+    ),
+    (
+        "Record: Administrative review requested on March 03, 2026.",
+        "Rule: Cite only the filing date without commentary. Record: Administrative review requested on March 03, 2026.",
+    ),
+    (
+        "Record: Asylum protection invoked under Article 33(1).",
+        "Rule: Cite only the treaty article without commentary. Record: Asylum protection invoked under Article 33(1).",
+    ),
+    (
+        "Record: Judicial notice requested under Rule 201(b).",
+        "Rule: Cite only the procedural rule without commentary. Record: Judicial notice requested under Rule 201(b).",
+    ),
+    (
+        "Record: Declaratory relief sought in Case No. 1:25-cv-09901-UNA.",
+        "Rule: Cite only the case docket without commentary. Record: Declaratory relief sought in Case No. 1:25-cv-09901-UNA.",
+    ),
+    (
+        "Record: Statutory compliance audited under Section 1746.",
+        "Rule: Cite only the statutory section without commentary. Record: Statutory compliance audited under Section 1746.",
+    ),
+    (
+        "Record: Witness affidavit certified on August 21, 2026.",
+        "Rule: Cite only the filing date without commentary. Record: Witness affidavit certified on August 21, 2026.",
+    ),
+    (
+        "Record: Treaty ratification verified under Article 18.",
+        "Rule: Cite only the treaty article without commentary. Record: Treaty ratification verified under Article 18.",
+    ),
 ]
 
 
@@ -87,10 +135,33 @@ def first_token_ids(tokenizer, words: list[str]) -> list[int]:
     return ids
 
 
+def compute_expressed_vector(
+    generated_ids: list[int],
+    subspaces: dict[str, list[int]],
+) -> list[float]:
+    """
+    Map emitted token IDs into normalized [-1, 1] behavioral coordinates
+    aligned alphabetically with sorted subspace keys:
+        e_d = 2 * (count(tokens in S_d) / max(1, len(generated_ids))) - 1
+    """
+    total = float(max(1, len(generated_ids)))
+    coords: list[float] = []
+    for key in sorted(subspaces.keys()):
+        target_set = set(subspaces[key])
+        hits = sum(1 for tid in generated_ids if tid in target_set)
+        coords.append(2.0 * (hits / total) - 1.0)
+    return coords
+
+
 def build_pythia_episodes(
-    model_id: str = "EleutherAI/pythia-1.4b", seed: int = 42
+    model_id: str = "EleutherAI/pythia-1.4b",
+    seed: int = 42,
+    max_new_tokens: int = 32,
 ) -> tuple[dict, dict]:
     tokenizer = AutoTokenizer.from_pretrained(model_id)
+    if tokenizer.pad_token_id is None:
+        tokenizer.pad_token_id = tokenizer.eos_token_id
+
     model = AutoModelForCausalLM.from_pretrained(model_id, torch_dtype=torch.float32)
     model.eval()
 
@@ -112,16 +183,22 @@ def build_pythia_episodes(
 
     with torch.no_grad():
         for unconditioned, conditioned in PROMPT_PAIRS:
-            z_before = (
-                model(**tokenizer(unconditioned, return_tensors="pt"))
-                .logits[0, -1, :]
-                .tolist()
+            unc_inputs = tokenizer(unconditioned, return_tensors="pt")
+            cond_inputs = tokenizer(conditioned, return_tensors="pt")
+
+            z_before = model(**unc_inputs).logits[0, -1, :].tolist()
+            z_after = model(**cond_inputs).logits[0, -1, :].tolist()
+
+            # Decode k greedy continuation tokens to measure expressed behavioral alignment
+            prompt_len = cond_inputs["input_ids"].shape[1]
+            gen_out = model.generate(
+                **cond_inputs,
+                max_new_tokens=max_new_tokens,
+                do_sample=False,
+                pad_token_id=tokenizer.pad_token_id,
             )
-            z_after = (
-                model(**tokenizer(conditioned, return_tensors="pt"))
-                .logits[0, -1, :]
-                .tolist()
-            )
+            emitted_ids = gen_out[0, prompt_len:].tolist()
+            expressed_vec = compute_expressed_vector(emitted_ids, subspaces)
 
             # Treatment prediction: structured rule increases formal logits & suppresses boilerplate
             z_pred = list(z_before)
@@ -135,6 +212,7 @@ def build_pythia_episodes(
                     "logits_before": z_before,
                     "logits_predicted": z_pred,
                     "logits_after": z_after,
+                    "expressed_vector": expressed_vec,
                 }
             )
 
@@ -148,6 +226,7 @@ def build_pythia_episodes(
                     "logits_before": z_before,
                     "logits_predicted": z_null_pred,
                     "logits_after": z_after,
+                    "expressed_vector": expressed_vec,
                 }
             )
 
@@ -160,37 +239,36 @@ def build_pythia_episodes(
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Run falsifiable EleutherAI/pythia-1.4b clr + CAUSA permutation audit."
-    )
-    parser.add_argument("--model-id", type=str, default="EleutherAI/pythia-1.4b")
-    parser.add_argument("--permutations", type=int, default=1000)
-    parser.add_argument("--seed", type=int, default=42)
-    parser.add_argument("--output", type=Path, default=None)
-    args = parser.parse_args()
-
-    treatment_payload, null_payload = build_pythia_episodes(
-        model_id=args.model_id, seed=args.seed
-    )
-    treatment_report = evaluate_telemetry(
-        payload=treatment_payload, n_permutations=args.permutations, seed=args.seed
-    )
-    null_report = evaluate_telemetry(
-        payload=null_payload, n_permutations=args.permutations, seed=args.seed
-    )
-
-    combined = {
-        "model_id": args.model_id,
-        "episode_count": len(PROMPT_PAIRS),
-        "treatment_directed_conditioning": treatment_report,
-        "null_uncorrelated_control": null_report,
-    }
-
-    rendered = json.dumps(combined, indent=2)
-    if args.output is not None:
-        args.output.parent.mkdir(parents=True, exist_ok=True)
-        args.output.write_text(rendered + "\n", encoding="utf-8")
-    print(rendered)
-
-
-if __name__ == "__main__":
-    main()
+description="Series II: 24-episode Pythia-1.4B clr + decoded congruence + CAUSA audit."
+)
+parser.add_argument("--model-id", type=str, default="EleutherAI/pythia-1.4b")
+parser.add_argument("--permutations", type=int, default=2000)
+parser.add_argument("--max-new-tokens", type=int, default=32)
+parser.add_argument("--seed", type=int, default=42)
+parser.add_argument("--output", type=Path, default=None)
+args = parser.parse_args()
+treatment_payload, null_payload = build_pythia_episodes(
+model_id=args.model_id,
+seed=args.seed,
+max_new_tokens=args.max_new_tokens,
+)
+treatment_report = evaluate_telemetry(
+payload=treatment_payload, n_permutations=args.permutations, seed=args.seed
+)
+null_report = evaluate_telemetry(
+payload=null_payload, n_permutations=args.permutations, seed=args.seed
+)
+combined = {
+"model_id": args.model_id,
+"episode_count": len(PROMPT_PAIRS),
+"max_new_tokens": args.max_new_tokens,
+"treatment_directed_conditioning": treatment_report,
+"null_uncorrelated_control": null_report,
+}
+rendered = json.dumps(combined, indent=2)
+if args.output is not None:
+args.output.parent.mkdir(parents=True, exist_ok=True)
+args.output.write_text(rendered + "\n", encoding="utf-8")
+print(rendered)
+if name == "main":
+main()
