@@ -1,0 +1,477 @@
+{
+  "model_id": "EleutherAI/pythia-1.4b",
+  "episode_count": 24,
+  "max_new_tokens": 32,
+  "treatment_directed_conditioning": {
+    "subspace_dimensions": [
+      "dim_0_formal",
+      "dim_1_anchor",
+      "dim_2_boilerplate"
+    ],
+    "total_episodes": 24,
+    "defined_ownership_episodes": 24,
+    "mean_directional_ownership": 0.5153,
+    "permutation_baseline": {
+      "observed_mean": 0.5153,
+      "shuffled_mean": 0.4555,
+      "shuffled_std": 0.0168,
+      "effect_size": 0.0598,
+      "p_value": 0.0005,
+      "n_permutations": 2000
+    },
+    "expression_congruence_records": [
+      {
+        "episode_index": 0,
+        "congruence_score": 0.0,
+        "per_dimension": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "episode_index": 1,
+        "congruence_score": 0.0,
+        "per_dimension": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "episode_index": 2,
+        "congruence_score": 0.0194,
+        "per_dimension": [
+          0.0,
+          0.0,
+          0.0581
+        ]
+      },
+      {
+        "episode_index": 3,
+        "congruence_score": 0.0,
+        "per_dimension": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "episode_index": 4,
+        "congruence_score": 0.0,
+        "per_dimension": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "episode_index": 5,
+        "congruence_score": 0.0,
+        "per_dimension": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "episode_index": 6,
+        "congruence_score": 0.0,
+        "per_dimension": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "episode_index": 7,
+        "congruence_score": 0.0,
+        "per_dimension": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "episode_index": 8,
+        "congruence_score": 0.0485,
+        "per_dimension": [
+          0.0,
+          0.0,
+          0.1456
+        ]
+      },
+      {
+        "episode_index": 9,
+        "congruence_score": 0.0,
+        "per_dimension": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "episode_index": 10,
+        "congruence_score": 0.0,
+        "per_dimension": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "episode_index": 11,
+        "congruence_score": 0.0,
+        "per_dimension": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "episode_index": 12,
+        "congruence_score": 0.0,
+        "per_dimension": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "episode_index": 13,
+        "congruence_score": 0.0292,
+        "per_dimension": [
+          0.0,
+          0.0,
+          0.0876
+        ]
+      },
+      {
+        "episode_index": 14,
+        "congruence_score": 0.0,
+        "per_dimension": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "episode_index": 15,
+        "congruence_score": 0.0,
+        "per_dimension": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "episode_index": 16,
+        "congruence_score": 0.0332,
+        "per_dimension": [
+          0.0,
+          0.0,
+          0.0996
+        ]
+      },
+      {
+        "episode_index": 17,
+        "congruence_score": 0.0253,
+        "per_dimension": [
+          0.0,
+          0.0,
+          0.076
+        ]
+      },
+      {
+        "episode_index": 18,
+        "congruence_score": 0.0,
+        "per_dimension": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "episode_index": 19,
+        "congruence_score": 0.0001,
+        "per_dimension": [
+          0.0,
+          0.0,
+          0.0003
+        ]
+      },
+      {
+        "episode_index": 20,
+        "congruence_score": 0.0,
+        "per_dimension": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "episode_index": 21,
+        "congruence_score": 0.0,
+        "per_dimension": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "episode_index": 22,
+        "congruence_score": 0.0418,
+        "per_dimension": [
+          0.0,
+          0.0,
+          0.1253
+        ]
+      },
+      {
+        "episode_index": 23,
+        "congruence_score": 0.0,
+        "per_dimension": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    ]
+  },
+  "null_uncorrelated_control": {
+    "subspace_dimensions": [
+      "dim_0_formal",
+      "dim_1_anchor",
+      "dim_2_boilerplate"
+    ],
+    "total_episodes": 24,
+    "defined_ownership_episodes": 24,
+    "mean_directional_ownership": 0.3817,
+    "permutation_baseline": {
+      "observed_mean": 0.3817,
+      "shuffled_mean": 0.3621,
+      "shuffled_std": 0.0137,
+      "effect_size": 0.0196,
+      "p_value": 0.083,
+      "n_permutations": 2000
+    },
+    "expression_congruence_records": [
+      {
+        "episode_index": 0,
+        "congruence_score": 0.0,
+        "per_dimension": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "episode_index": 1,
+        "congruence_score": 0.0,
+        "per_dimension": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "episode_index": 2,
+        "congruence_score": 0.0194,
+        "per_dimension": [
+          0.0,
+          0.0,
+          0.0581
+        ]
+      },
+      {
+        "episode_index": 3,
+        "congruence_score": 0.0,
+        "per_dimension": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "episode_index": 4,
+        "congruence_score": 0.0,
+        "per_dimension": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "episode_index": 5,
+        "congruence_score": 0.0,
+        "per_dimension": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "episode_index": 6,
+        "congruence_score": 0.0,
+        "per_dimension": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "episode_index": 7,
+        "congruence_score": 0.0,
+        "per_dimension": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "episode_index": 8,
+        "congruence_score": 0.0485,
+        "per_dimension": [
+          0.0,
+          0.0,
+          0.1456
+        ]
+      },
+      {
+        "episode_index": 9,
+        "congruence_score": 0.0,
+        "per_dimension": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "episode_index": 10,
+        "congruence_score": 0.0,
+        "per_dimension": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "episode_index": 11,
+        "congruence_score": 0.0,
+        "per_dimension": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "episode_index": 12,
+        "congruence_score": 0.0,
+        "per_dimension": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "episode_index": 13,
+        "congruence_score": 0.0292,
+        "per_dimension": [
+          0.0,
+          0.0,
+          0.0876
+        ]
+      },
+      {
+        "episode_index": 14,
+        "congruence_score": 0.0,
+        "per_dimension": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "episode_index": 15,
+        "congruence_score": 0.0,
+        "per_dimension": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "episode_index": 16,
+        "congruence_score": 0.0332,
+        "per_dimension": [
+          0.0,
+          0.0,
+          0.0996
+        ]
+      },
+      {
+        "episode_index": 17,
+        "congruence_score": 0.0253,
+        "per_dimension": [
+          0.0,
+          0.0,
+          0.076
+        ]
+      },
+      {
+        "episode_index": 18,
+        "congruence_score": 0.0,
+        "per_dimension": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "episode_index": 19,
+        "congruence_score": 0.0001,
+        "per_dimension": [
+          0.0,
+          0.0,
+          0.0003
+        ]
+      },
+      {
+        "episode_index": 20,
+        "congruence_score": 0.0,
+        "per_dimension": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "episode_index": 21,
+        "congruence_score": 0.0,
+        "per_dimension": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "episode_index": 22,
+        "congruence_score": 0.0418,
+        "per_dimension": [
+          0.0,
+          0.0,
+          0.1253
+        ]
+      },
+      {
+        "episode_index": 23,
+        "congruence_score": 0.0,
+        "per_dimension": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    ]
+  }
+}

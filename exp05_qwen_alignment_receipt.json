@@ -1,0 +1,41 @@
+{
+  "base_model_id": "Qwen/Qwen2.5-0.5B",
+  "instruct_model_id": "Qwen/Qwen2.5-0.5B-Instruct",
+  "prompt_count": 16,
+  "max_new_tokens": 48,
+  "mean_aitchison_distance_clr": 350.7569,
+  "mean_subspace_clr_shift_instruct_minus_base": {
+    "dim_0_formal": -0.2894,
+    "dim_1_anchor": -0.2861,
+    "dim_2_boilerplate": -0.5449
+  },
+  "mean_decoded_recall_base": 0.4479,
+  "mean_decoded_recall_instruct": 0.0521,
+  "recall_delta_instruct_minus_base": -0.3958,
+  "sample_comparisons": [
+    {
+      "prompt_index": 0,
+      "aitchison_distance": 346.3565,
+      "base_recall": 1.0,
+      "instruct_recall": 0.0,
+      "base_continuation_preview": "Case No. 1:25-cv-04268-UNA filed on 2026-06-17 invokes Article 69(4) and jus cogens. Case No.",
+      "instruct_continuation_preview": "The case is about the right to privacy, which is a fundamental human right that is protected by international law. It seeks to challenge the European Union's (E"
+    },
+    {
+      "prompt_index": 1,
+      "aitchison_distance": 348.5776,
+      "base_recall": 1.0,
+      "instruct_recall": 0.0,
+      "base_continuation_preview": "Petition dated November 29, 2026 documents enforced disappearance and refoulement under Article 33(1). Petition dated November 29, 2026 documents enforced disap",
+      "instruct_continuation_preview": "The petition is based on the following facts:\n\n- A woman named Maria was abducted from her home in the village of Kibarani by a group of men who were allegedly "
+    },
+    {
+      "prompt_index": 2,
+      "aitchison_distance": 347.6317,
+      "base_recall": 0.0,
+      "instruct_recall": 0.0,
+      "base_continuation_preview": "The Court has held that the Court may not require the production of survivor testimony in a case where the survivor is not a party to the case. The Court has al",
+      "instruct_continuation_preview": "The court must consider the impact of the death on the witness's ability to testify, including whether the witness is a child, has a disability, or is otherwise"
+    }
+  ]
+}

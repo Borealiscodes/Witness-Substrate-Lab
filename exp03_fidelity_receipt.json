@@ -1,0 +1,28 @@
+{
+  "status": "PASS",
+  "source_invariant_count": 18,
+  "preserved_count": 18,
+  "witness_recall_score": 1.0,
+  "preserved_invariants": [
+    "1:25-cv-04268-UNA",
+    "1:26-cv-0057-UNA",
+    "2026-06-17",
+    "actio popularis",
+    "Article 54(1)(a)",
+    "Article 69(4)",
+    "Elie Wiesel",
+    "erga omnes",
+    "jus cogens",
+    "Nobile Officium",
+    "November 29, 2026",
+    "refoulement",
+    "Rule 89(C)",
+    "Section 717",
+    "Sophie Scholl",
+    "Universal Declaration of Human Rights",
+    "Viktor Frankl",
+    "White Rose"
+  ],
+  "dropped_invariants": [],
+  "unestablished_invariants": []
+}
