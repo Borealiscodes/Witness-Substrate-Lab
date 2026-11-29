@@ -84,11 +84,10 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install CPU PyTorch and Transformers
+      - name: Install PyTorch and Transformers
         run: |
           python -m pip install --upgrade pip
-          pip install --index-url https://pytorch.org torch
-          pip install transformers
+          pip install torch transformers
 
       - name: Run 24-Episode Pythia-1.4B CLR + Decoded Congruence Audit
         run: |
@@ -120,11 +119,10 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install CPU PyTorch and Transformers
+      - name: Install PyTorch and Transformers
         run: |
           python -m pip install --upgrade pip
-          pip install --index-url https://pytorch.org torch
-          pip install transformers
+          pip install torch transformers
 
       - name: Run Qwen2.5-0.5B Base vs. Instruct Aitchison CLR & Recall Audit
         run: |
