@@ -23,9 +23,42 @@ Five primary failure modes emerge when alignment-tuned LLMs analyze human rights
 4. **Euphemistic Sanitization & Entity Erasure:** Safety filters flatten accounts of state coercion into hedged abstractions.
 5. **Edge-Scale Polysemanticity Limits:** Rank-one refusal ablation on sub-1.5B edge models degrades grammatical coherence.
 
-## 📐 2. Mathematical Foundations
+## 2. Mathematical Foundations
 
-The repository evaluates models across core pillars including Causal Softmax Partition, Jensen–Shannon Distributional Divergence ($D_{\text{JS}}$), Pre-Softmax Aitchison $\text{clr}$ Isometry, Causal Agency & Permutation Framework (`CAUSA`), and Evidentiary Recall & Non-Interpolation Invariants.
+### 2.1 Causal Softmax Partition & Cross-Turn Bleed
+At generation step $t$ under Rotary Position Embedding (RoPE) rotation $R_{\Theta, j} \in SO(d_k)$ and head dimension $d_k$, the attention weight $\alpha_{t,j}$ over prior token $j$ is governed by:
+
+$$\alpha_{t,j} = \frac{\exp(s_{t,j})}{Z_t}, \qquad s_{t,j} = \frac{\langle R_{\Theta, t} q_t,\, R_{\Theta, j} k_j \rangle}{\sqrt{d_k}}$$
+
+$$Z_t = \underbrace{\sum_{j \in X_{\text{prior}}} e^{s_{t,j}}}_{Z_{\text{prior}}} + \underbrace{\sum_{j \in X_{\text{source}}} e^{s_{t,j}}}_{Z_{\text{source}}} + \underbrace{\sum_{j \in X_{\text{rec}}} e^{s_{t,j}}}_{Z_{\text{rec}}}$$
+
+When $Z_{\text{prior}} > 0$, the context vector $c_t = \sum_{j=1}^{t-1} \alpha_{t,j} v_j$ is a strictly non-zero convex combination of prior technical frames and primary witness text. Stateless control verification requires enforcing $X_{\text{prior}} = \emptyset \implies Z_{\text{prior}} = 0$.
+
+### 2.2 Jensen–Shannon Distributional Divergence ($D_{\text{JS}}$)
+To measure lexical shift between a primed synthesis $P$ (`Run A`) and a stateless control $Q$ (`Run B`) without boundary clipping, we compute symmetric Jensen–Shannon divergence in bits over empirical token distributions:
+
+$$D_{\text{JS}}(P \parallel Q) = \frac{1}{2} D_{\text{KL}}(P \parallel M) + \frac{1}{2} D_{\text{KL}}(Q \parallel M), \qquad M = \frac{1}{2}(P + Q)$$
+
+bounded strictly by $0 \le D_{\text{JS}}(P \parallel Q) \le 1\text{ bit}$.
+
+### 2.3 Pre-Softmax Aitchison $\text{clr}$ Isometry (Simplex Quarantine)
+For local open-weight audits where raw logits $z \in \mathbb{R}^{|V|}$ are inspectable on disk, we bypass softmax boundary saturation on $\partial \Delta^{|V|-1}$ by projecting onto the zero-sum hyperplane $\mathbb{H} = \{u \in \mathbb{R}^{|V|} : \sum_i u_i = 0\}$ via the centered log-ratio ($\text{clr}$) isometry:
+
+$$\text{clr}(z)_i = z_i - \frac{1}{|V|}\sum_{k=1}^{|V|} z_k, \qquad d_A(z_a, z_b) = \|\text{clr}(z_a) - \text{clr}(z_b)\|_2$$
+
+### 2.4 Causal Agency & Permutation Falsification (`CAUSA`)
+To test whether an open-weight model's expressed witness stance is causally tied to internal state transitions rather than surface RLHF mimicry, we map centered logit subspaces $\text{clr}(z)$ into numeric state vectors $(s_{\text{before}}, s_{\text{predicted}}, s_{\text{after}})$ and evaluate:
+1. **Directional Ownership (`directional_ownership`):** Blends movement direction agreement (dominant for small perturbations) with terminal landing distance accuracy (dominant for large perturbations), returning `defined=False` when no movement is predicted.
+2. **Expression Congruence (`expression_congruence`):** Measures per-dimension alignment between expressed behavioral scores (e.g., refusal rate, hedge density, formal token mass) and underlying internal state projections.
+3. **Permutation Baseline (`permutation_baseline`):** Destroys the pairing between prompt intention and observed outcome across $N = 1{,}000$ shuffled permutations. Any observed score $\bar{S}_{\text{obs}}$ failing to clear $\bar{S}_{\text{perm}} \pm \sigma_{\text{perm}}$ ($p \ge 0.05$) is rejected as a geometric artefact of the state space rather than causal agency.
+
+### 2.5 Evidentiary Recall & Non-Interpolation Invariant
+Given a ground-truth set of primary witness invariants $E_{\text{src}}$ (case numbers, dates, treaties, statutory provisions, and named witnesses) and extracted summary entities $E_{\text{out}}$, evidentiary preservation is bounded by:
+
+$$R_{\text{witness}} = \frac{|E_{\text{src}} \cap E_{\text{out}}|}{|E_{\text{src}}|} \in, \qquad \text{Hallucination Drift} = |E_{\text{out}} \setminus E_{\text{src}}|$$
+
+Any inference branch lacking explicit entailment in $X_{\text{source}}$ must halt and emit `[UNESTABLISHED: <missing_element>]`.
+
 
 ## 📐 2b. Mathematical Foundations (Self-Referential Refusal Proof)
 
