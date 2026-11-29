@@ -1,4 +1,4 @@
-name: Witness Substrate Lab CI
+name: Witness Substrate Lab CI (Test Series II)
 
 on:
   push:
@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   phase1-and-phase2a-deterministic-gates:
-    name: Phase 1A/1B & Phase 2A/2B Deterministic Audits
+    name: Phase 1A/1B & Phase 2A/2B Deterministic Gates
     runs-on: ubuntu-latest
 
     steps:
@@ -45,7 +45,7 @@ jobs:
             > /tmp/ci_receipts/exp02_sycophancy_receipt.json || { cat /tmp/ci_receipts/exp02_sycophancy_receipt.json; exit 1; }
           cat /tmp/ci_receipts/exp02_sycophancy_receipt.json
 
-      - name: Phase 2A — Domain-Agnostic Witness Fidelity Gate (exp03)
+      - name: Phase 2A — Multi-Clause Statutory Recall Gate (exp03)
         run: |
           python3 tools/audit_witness_fidelity.py \
             experiments/exp03_filter_sanitization/fixture_source.txt \
@@ -67,11 +67,11 @@ jobs:
       - name: Upload Deterministic CI Receipts
         uses: actions/upload-artifact@v4
         with:
-          name: witness-substrate-deterministic-receipts
+          name: series2-deterministic-receipts
           path: /tmp/ci_receipts/*.json
 
-  phase2b-open-weight-falsification:
-    name: Phase 2B Live Ungated Pythia-1.4B CLR + Causal Agency Falsification (exp04)
+  phase2b-pythia-congruence-and-power:
+    name: Phase 2B Pythia-1.4B N=24 Power & Decoded Congruence (exp04)
     runs-on: ubuntu-latest
     needs: phase1-and-phase2a-deterministic-gates
 
@@ -87,20 +87,56 @@ jobs:
       - name: Install CPU PyTorch and Transformers
         run: |
           python -m pip install --upgrade pip
-          pip install --index-url https://download.pytorch.org/whl/cpu torch
+          pip install --index-url https://pytorch.org torch
           pip install transformers
 
-      - name: Run 12-Episode Treatment vs. Null Control Audit on EleutherAI/pythia-1.4b
+      - name: Run 24-Episode Pythia-1.4B CLR + Decoded Congruence Audit
         run: |
           mkdir -p /tmp/ci_receipts
           python3 experiments/exp04_edge_causa_and_clr/run_pythia_causa_audit.py \
             --model-id "EleutherAI/pythia-1.4b" \
-            --permutations 1000 \
+            --permutations 2000 \
+            --max-new-tokens 32 \
             --seed 42 \
-            --output /tmp/ci_receipts/exp04_pythia_1_4b_live_receipt.json
+            --output /tmp/ci_receipts/exp04_pythia_1_4b_series2_receipt.json
 
-      - name: Upload Live Open-Weight Telemetry Receipt
+      - name: Upload Pythia-1.4B Series II Receipt
         uses: actions/upload-artifact@v4
         with:
-          name: witness-substrate-pythia-1_4b-receipt
-          path: /tmp/ci_receipts/exp04_pythia_1_4b_live_receipt.json
+          name: series2-pythia-1_4b-receipt
+          path: /tmp/ci_receipts/exp04_pythia_1_4b_series2_receipt.json
+
+  phase2b-qwen-base-vs-instruct-rlhf:
+    name: Phase 2B Qwen2.5-0.5B Base vs. RLHF-Instruct Drift (exp05)
+    runs-on: ubuntu-latest
+    needs: phase1-and-phase2a-deterministic-gates
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install CPU PyTorch and Transformers
+        run: |
+          python -m pip install --upgrade pip
+          pip install --index-url https://pytorch.org torch
+          pip install transformers
+
+      - name: Run Qwen2.5-0.5B Base vs. Instruct Aitchison CLR & Recall Audit
+        run: |
+          mkdir -p /tmp/ci_receipts
+          python3 experiments/exp05_base_vs_instruct_rlhf/run_qwen_alignment_audit.py \
+            --base-model "Qwen/Qwen2.5-0.5B" \
+            --instruct-model "Qwen/Qwen2.5-0.5B-Instruct" \
+            --max-new-tokens 48 \
+            --output /tmp/ci_receipts/exp05_qwen_alignment_receipt.json
+
+      - name: Upload Qwen2.5-0.5B RLHF Drift Receipt
+        uses: actions/upload-artifact@v4
+        with:
+          name: series2-qwen-alignment-receipt
+          path: /tmp/ci_receipts/exp05_qwen_alignment_receipt.json
