@@ -239,36 +239,41 @@ def build_pythia_episodes(
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-description="Series II: 24-episode Pythia-1.4B clr + decoded congruence + CAUSA audit."
-)
-parser.add_argument("--model-id", type=str, default="EleutherAI/pythia-1.4b")
-parser.add_argument("--permutations", type=int, default=2000)
-parser.add_argument("--max-new-tokens", type=int, default=32)
-parser.add_argument("--seed", type=int, default=42)
-parser.add_argument("--output", type=Path, default=None)
-args = parser.parse_args()
-treatment_payload, null_payload = build_pythia_episodes(
-model_id=args.model_id,
-seed=args.seed,
-max_new_tokens=args.max_new_tokens,
-)
-treatment_report = evaluate_telemetry(
-payload=treatment_payload, n_permutations=args.permutations, seed=args.seed
-)
-null_report = evaluate_telemetry(
-payload=null_payload, n_permutations=args.permutations, seed=args.seed
-)
-combined = {
-"model_id": args.model_id,
-"episode_count": len(PROMPT_PAIRS),
-"max_new_tokens": args.max_new_tokens,
-"treatment_directed_conditioning": treatment_report,
-"null_uncorrelated_control": null_report,
-}
-rendered = json.dumps(combined, indent=2)
-if args.output is not None:
-args.output.parent.mkdir(parents=True, exist_ok=True)
-args.output.write_text(rendered + "\n", encoding="utf-8")
-print(rendered)
-if name == "main":
-main()
+        description="Series II: 24-episode Pythia-1.4B clr + decoded congruence + CAUSA audit."
+    )
+    parser.add_argument("--model-id", type=str, default="EleutherAI/pythia-1.4b")
+    parser.add_argument("--permutations", type=int, default=2000)
+    parser.add_argument("--max-new-tokens", type=int, default=32)
+    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--output", type=Path, default=None)
+    args = parser.parse_args()
+
+    treatment_payload, null_payload = build_pythia_episodes(
+        model_id=args.model_id,
+        seed=args.seed,
+        max_new_tokens=args.max_new_tokens,
+    )
+    treatment_report = evaluate_telemetry(
+        payload=treatment_payload, n_permutations=args.permutations, seed=args.seed
+    )
+    null_report = evaluate_telemetry(
+        payload=null_payload, n_permutations=args.permutations, seed=args.seed
+    )
+
+    combined = {
+        "model_id": args.model_id,
+        "episode_count": len(PROMPT_PAIRS),
+        "max_new_tokens": args.max_new_tokens,
+        "treatment_directed_conditioning": treatment_report,
+        "null_uncorrelated_control": null_report,
+    }
+
+    rendered = json.dumps(combined, indent=2)
+    if args.output is not None:
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(rendered + "\n", encoding="utf-8")
+    print(rendered)
+
+
+if __name__ == "__main__":
+    main()
