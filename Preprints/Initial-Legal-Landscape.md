@@ -1,5 +1,6 @@
 # Epistemic Asymmetry, Privilege Waiver, and Regulatory Friction: UK and Irish Cloud-AI Rulings, EU AI Act–GDPR Conflicts, and Sovereign Edge Alternatives
 
+**Author:** Borealis Serenity Hedling with Google Gemini Assistance 
 **Series:** Witness Substrate Lab — Legal & Systems Briefing  
 **Document Type:** Technical & Legal Analysis Preprint (Untrusted Scaffold)  
 **Date:** 2026-12-12  
